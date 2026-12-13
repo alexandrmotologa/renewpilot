@@ -3,9 +3,8 @@ import {
   RenewalOffer,
   RevOpsPolicy,
 } from "../storage/types";
-import { computeHealthScore } from "./health-score";
-import { gateVerdictLabel, offerStatusLabel, riskTierLabel } from "./labels";
-import { evaluateRenewalOffer } from "./renewal-offer";
+import { gateVerdictLabel, riskTierLabel } from "./labels";
+import { resolveAccountProjection } from "./renewal-offer";
 
 /**
  * Neutralizes spreadsheet formula injection by prefixing cells that begin with
@@ -55,35 +54,11 @@ export function buildArrForecastCsv(
   const rows = [...accounts]
     .sort((a, b) => a.daysToRenewal - b.daysToRenewal)
     .map((account) => {
-      const activeOffer = latestOfferByAccount.get(account.id);
-      const health = computeHealthScore(account, policy);
-      const evalResult = evaluateRenewalOffer({
-        arrEur: account.arrEur,
-        measuredUptimePercent: activeOffer
-          ? activeOffer.measuredUptimePercent
-          : account.measuredUptimePercent,
-        commercialDiscountPercent: activeOffer
-          ? activeOffer.commercialDiscountPercent
-          : 0,
-        policy,
-      });
-
-      const netArr = activeOffer
-        ? activeOffer.netRetainedArrEur
-        : evalResult.netRetainedArrEur;
-      const slaCreditPct = activeOffer
-        ? activeOffer.slaCreditPercent
-        : evalResult.sla.slaCreditPercent;
-      const commercialPct = activeOffer
-        ? activeOffer.commercialDiscountPercent
-        : 0;
-      const totalPct = activeOffer
-        ? activeOffer.totalConcessionPercent
-        : evalResult.totalConcessionPercent;
-      const verdict = activeOffer ? activeOffer.gateVerdict : evalResult.gateVerdict;
-      const statusLabel = activeOffer
-        ? offerStatusLabel(activeOffer.status)
-        : "Scheduled Renewal";
+      const projection = resolveAccountProjection(
+        account,
+        latestOfferByAccount.get(account.id),
+        policy
+      );
 
       return [
         account.id,
@@ -93,20 +68,17 @@ export function buildArrForecastCsv(
         account.renewalDate,
         account.daysToRenewal,
         account.arrEur.toFixed(2),
-        activeOffer ? activeOffer.healthScore : health.healthScore,
-        riskTierLabel(activeOffer ? activeOffer.riskTier : health.riskTier),
-        health.seatUtilizationPercent.toFixed(1),
+        projection.health.healthScore,
+        riskTierLabel(projection.health.riskTier),
+        projection.health.seatUtilizationPercent.toFixed(1),
         account.unresolvedP1Tickets,
-        (activeOffer
-          ? activeOffer.measuredUptimePercent
-          : account.measuredUptimePercent
-        ).toFixed(2),
-        slaCreditPct.toFixed(1),
-        commercialPct.toFixed(1),
-        totalPct.toFixed(1),
-        netArr.toFixed(2),
-        gateVerdictLabel(verdict),
-        statusLabel,
+        projection.evaluation.sla.measuredUptimePercent.toFixed(2),
+        projection.evaluation.sla.slaCreditPercent.toFixed(1),
+        projection.evaluation.commercialDiscountPercent.toFixed(1),
+        projection.evaluation.totalConcessionPercent.toFixed(1),
+        projection.evaluation.netRetainedArrEur.toFixed(2),
+        gateVerdictLabel(projection.evaluation.gateVerdict),
+        projection.pipelineStatusLabel,
       ]
         .map(sanitizeCsvCell)
         .join(",");

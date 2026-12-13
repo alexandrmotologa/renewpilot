@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Download, Plus, Save } from "lucide-react";
 import { buildArrForecastCsv } from "@/lib/domain/csv";
 import { formatEur } from "@/lib/domain/labels";
@@ -12,10 +12,360 @@ import {
 } from "@/lib/storage/types";
 import { triggerTextDownload } from "@/lib/utils/download";
 
+function PolicyEditorForm({
+  policy,
+  isSyncing,
+  onSavePolicy,
+}: {
+  policy: RevOpsPolicy;
+  isSyncing: boolean;
+  onSavePolicy: (nextPolicy: RevOpsPolicy) => Promise<void>;
+}) {
+  const { pushToast } = useRenewStore();
+  const [policyDraft, setPolicyDraft] = useState<RevOpsPolicy>(policy);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = RevOpsPolicySchema.safeParse(policyDraft);
+    if (!parsed.success) {
+      pushToast(
+        parsed.error.issues[0]?.message ?? "Invalid policy thresholds.",
+        "error"
+      );
+      return;
+    }
+    await onSavePolicy(parsed.data);
+    pushToast("SLA credit schedule and health scoring weights updated.", "success");
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="ui-card rounded-xl p-5 space-y-5 lg:col-span-6"
+    >
+      <div>
+        <h2 className="text-base font-semibold text-slate-900">
+          Contractual SLA & Discount Policy
+        </h2>
+        <p className="text-xs text-slate-600">
+          Changes apply immediately to all live health scores and VP escalation gates.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div>
+          <label
+            htmlFor="policy-tier1-uptime"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Tier 1 Uptime (&gt;= %)
+          </label>
+          <input
+            id="policy-tier1-uptime"
+            type="number"
+            step="0.01"
+            value={policyDraft.tier1MinUptime}
+            onChange={(e) =>
+              setPolicyDraft({ ...policyDraft, tier1MinUptime: Number(e.target.value) })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-tier2-uptime"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Tier 2 Uptime (&gt;= %)
+          </label>
+          <input
+            id="policy-tier2-uptime"
+            type="number"
+            step="0.01"
+            value={policyDraft.tier2MinUptime}
+            onChange={(e) =>
+              setPolicyDraft({ ...policyDraft, tier2MinUptime: Number(e.target.value) })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-tier3-uptime"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Tier 3 Uptime (&gt;= %)
+          </label>
+          <input
+            id="policy-tier3-uptime"
+            type="number"
+            step="0.01"
+            value={policyDraft.tier3MinUptime}
+            onChange={(e) =>
+              setPolicyDraft({ ...policyDraft, tier3MinUptime: Number(e.target.value) })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div>
+          <label
+            htmlFor="policy-tier1-credit"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Tier 1 Credit (%)
+          </label>
+          <input
+            id="policy-tier1-credit"
+            type="number"
+            value={policyDraft.tier1CreditPercent}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                tier1CreditPercent: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-tier2-credit"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Tier 2 Credit (%)
+          </label>
+          <input
+            id="policy-tier2-credit"
+            type="number"
+            value={policyDraft.tier2CreditPercent}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                tier2CreditPercent: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-tier3-credit"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Tier 3 Credit (%)
+          </label>
+          <input
+            id="policy-tier3-credit"
+            type="number"
+            value={policyDraft.tier3CreditPercent}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                tier3CreditPercent: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-tier4-credit"
+            className="block text-xs font-medium text-slate-700"
+          >
+            &lt; Tier 3 Credit (%)
+          </label>
+          <input
+            id="policy-tier4-credit"
+            type="number"
+            value={policyDraft.tier4CreditPercent}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                tier4CreditPercent: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div>
+          <label
+            htmlFor="policy-max-auto"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Max Auto Concession (%)
+          </label>
+          <input
+            id="policy-max-auto"
+            type="number"
+            min={0}
+            max={30}
+            value={policyDraft.maxAutoDiscountPercent}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                maxAutoDiscountPercent: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-seat-target"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Target Seat Ratio
+          </label>
+          <input
+            id="policy-seat-target"
+            type="number"
+            step="0.05"
+            min={0.2}
+            max={1}
+            value={policyDraft.seatTargetRatio}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                seatTargetRatio: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-seat-weight"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Seat Penalty Weight
+          </label>
+          <input
+            id="policy-seat-weight"
+            type="number"
+            min={0}
+            max={100}
+            value={policyDraft.seatPenaltyWeight}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                seatPenaltyWeight: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-trend-weight"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Trend Penalty Weight
+          </label>
+          <input
+            id="policy-trend-weight"
+            type="number"
+            min={0}
+            max={100}
+            value={policyDraft.trendPenaltyWeight}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                trendPenaltyWeight: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-p1-weight"
+            className="block text-xs font-medium text-slate-700"
+          >
+            P1 Ticket Penalty
+          </label>
+          <input
+            id="policy-p1-weight"
+            type="number"
+            min={0}
+            max={50}
+            value={policyDraft.p1TicketWeight}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                p1TicketWeight: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-high-risk"
+            className="block text-xs font-medium text-slate-700"
+          >
+            High-Risk Cutoff (&lt;)
+          </label>
+          <input
+            id="policy-high-risk"
+            type="number"
+            min={10}
+            max={80}
+            value={policyDraft.highRiskThreshold}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                highRiskThreshold: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="policy-watch-cutoff"
+            className="block text-xs font-medium text-slate-700"
+          >
+            Healthy Cutoff (&gt;=)
+          </label>
+          <input
+            id="policy-watch-cutoff"
+            type="number"
+            min={20}
+            max={95}
+            value={policyDraft.watchThreshold}
+            onChange={(e) =>
+              setPolicyDraft({
+                ...policyDraft,
+                watchThreshold: Number(e.target.value),
+              })
+            }
+            className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+          />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSyncing}
+        className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+      >
+        <Save className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+        Save Policy Rules
+      </button>
+    </form>
+  );
+}
+
 export default function PoliciesPage() {
   const { state, updatePolicy, addAccount, pushToast, isSyncing } = useRenewStore();
 
-  const [policyDraft, setPolicyDraft] = useState<RevOpsPolicy>(state.policy);
+  const policyKey = useMemo(() => JSON.stringify(state.policy), [state.policy]);
 
   const [companyName, setCompanyName] = useState("");
   const [industry, setIndustry] = useState("");
@@ -29,20 +379,6 @@ export default function PoliciesPage() {
   const [unresolvedP1Tickets, setUnresolvedP1Tickets] = useState("0");
   const [measuredUptimePercent, setMeasuredUptimePercent] = useState("99.95");
   const [renewalDate, setRenewalDate] = useState("2027-02-15");
-
-  const handleSavePolicy = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = RevOpsPolicySchema.safeParse(policyDraft);
-    if (!parsed.success) {
-      pushToast(
-        parsed.error.issues[0]?.message ?? "Invalid policy thresholds.",
-        "error"
-      );
-      return;
-    }
-    await updatePolicy(parsed.data);
-    pushToast("SLA credit schedule and health scoring weights updated.", "success");
-  };
 
   const handleAddAccount = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,207 +464,12 @@ export default function PoliciesPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <form
-          onSubmit={handleSavePolicy}
-          className="ui-card rounded-xl p-5 space-y-5 lg:col-span-6"
-        >
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Contractual SLA & Discount Policy
-            </h2>
-            <p className="text-xs text-slate-600">
-              Changes apply immediately to all live health scores and VP escalation gates.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div>
-              <label htmlFor="policy-tier1-uptime" className="block text-xs font-medium text-slate-700">
-                Tier 1 Uptime (&gt;= %)
-              </label>
-              <input
-                id="policy-tier1-uptime"
-                type="number"
-                step="0.01"
-                value={policyDraft.tier1MinUptime}
-                onChange={(e) =>
-                  setPolicyDraft({ ...policyDraft, tier1MinUptime: Number(e.target.value) })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-            <div>
-              <label htmlFor="policy-tier2-uptime" className="block text-xs font-medium text-slate-700">
-                Tier 2 Uptime (&gt;= %)
-              </label>
-              <input
-                id="policy-tier2-uptime"
-                type="number"
-                step="0.01"
-                value={policyDraft.tier2MinUptime}
-                onChange={(e) =>
-                  setPolicyDraft({ ...policyDraft, tier2MinUptime: Number(e.target.value) })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-            <div>
-              <label htmlFor="policy-tier3-uptime" className="block text-xs font-medium text-slate-700">
-                Tier 3 Uptime (&gt;= %)
-              </label>
-              <input
-                id="policy-tier3-uptime"
-                type="number"
-                step="0.01"
-                value={policyDraft.tier3MinUptime}
-                onChange={(e) =>
-                  setPolicyDraft({ ...policyDraft, tier3MinUptime: Number(e.target.value) })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div>
-              <label htmlFor="policy-tier1-credit" className="block text-xs font-medium text-slate-700">
-                Tier 1 Credit (%)
-              </label>
-              <input
-                id="policy-tier1-credit"
-                type="number"
-                value={policyDraft.tier1CreditPercent}
-                onChange={(e) =>
-                  setPolicyDraft({
-                    ...policyDraft,
-                    tier1CreditPercent: Number(e.target.value),
-                  })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-            <div>
-              <label htmlFor="policy-tier2-credit" className="block text-xs font-medium text-slate-700">
-                Tier 2 Credit (%)
-              </label>
-              <input
-                id="policy-tier2-credit"
-                type="number"
-                value={policyDraft.tier2CreditPercent}
-                onChange={(e) =>
-                  setPolicyDraft({
-                    ...policyDraft,
-                    tier2CreditPercent: Number(e.target.value),
-                  })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-            <div>
-              <label htmlFor="policy-tier3-credit" className="block text-xs font-medium text-slate-700">
-                Tier 3 Credit (%)
-              </label>
-              <input
-                id="policy-tier3-credit"
-                type="number"
-                value={policyDraft.tier3CreditPercent}
-                onChange={(e) =>
-                  setPolicyDraft({
-                    ...policyDraft,
-                    tier3CreditPercent: Number(e.target.value),
-                  })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-            <div>
-              <label htmlFor="policy-tier4-credit" className="block text-xs font-medium text-slate-700">
-                &lt; Tier 3 Credit (%)
-              </label>
-              <input
-                id="policy-tier4-credit"
-                type="number"
-                value={policyDraft.tier4CreditPercent}
-                onChange={(e) =>
-                  setPolicyDraft({
-                    ...policyDraft,
-                    tier4CreditPercent: Number(e.target.value),
-                  })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div>
-              <label htmlFor="policy-max-auto" className="block text-xs font-medium text-slate-700">
-                Max Auto Concession (%)
-              </label>
-              <input
-                id="policy-max-auto"
-                type="number"
-                min={0}
-                max={30}
-                value={policyDraft.maxAutoDiscountPercent}
-                onChange={(e) =>
-                  setPolicyDraft({
-                    ...policyDraft,
-                    maxAutoDiscountPercent: Number(e.target.value),
-                  })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-            <div>
-              <label htmlFor="policy-seat-weight" className="block text-xs font-medium text-slate-700">
-                Seat Penalty Weight
-              </label>
-              <input
-                id="policy-seat-weight"
-                type="number"
-                min={0}
-                max={100}
-                value={policyDraft.seatPenaltyWeight}
-                onChange={(e) =>
-                  setPolicyDraft({
-                    ...policyDraft,
-                    seatPenaltyWeight: Number(e.target.value),
-                  })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-            <div>
-              <label htmlFor="policy-p1-weight" className="block text-xs font-medium text-slate-700">
-                P1 Ticket Penalty
-              </label>
-              <input
-                id="policy-p1-weight"
-                type="number"
-                min={0}
-                max={50}
-                value={policyDraft.p1TicketWeight}
-                onChange={(e) =>
-                  setPolicyDraft({
-                    ...policyDraft,
-                    p1TicketWeight: Number(e.target.value),
-                  })
-                }
-                className="font-mono-tabular mt-1 w-full rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-sm text-slate-900"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSyncing}
-            className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
-          >
-            <Save className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            Save Policy Rules
-          </button>
-        </form>
+        <PolicyEditorForm
+          key={policyKey}
+          policy={state.policy}
+          isSyncing={isSyncing}
+          onSavePolicy={updatePolicy}
+        />
 
         <form
           onSubmit={handleAddAccount}

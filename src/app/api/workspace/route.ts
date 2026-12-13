@@ -23,7 +23,7 @@ const WorkspaceMutationSchema = z.discriminatedUnion("type", [
     offerId: z.string().min(1).max(64),
     decision: z.enum(["approve", "counter_offer", "mark_renewed", "reject"]),
     decidedBy: z.string().max(120).optional(),
-    counterCommercialDiscountPercent: z.number().min(0).max(50).optional(),
+    counterCommercialDiscountPercent: z.number().min(0).max(30).optional(),
     note: z.string().max(600).optional(),
   }),
   z.object({

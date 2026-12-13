@@ -3,7 +3,7 @@ import { SEED_ACCOUNTS } from "@/lib/data/seed";
 import { buildArrForecastCsv, sanitizeCsvCell } from "@/lib/domain/csv";
 import { computeHealthScore } from "@/lib/domain/health-score";
 import { buildQbrProposalMarkdown } from "@/lib/domain/qbr-doc";
-import { evaluateRenewalOffer } from "@/lib/domain/renewal-offer";
+import { evaluateRenewalOffer, resolveAccountProjection } from "@/lib/domain/renewal-offer";
 import { computeSlaCredit, resolveEffectiveUptime } from "@/lib/domain/sla-credit";
 import { DEFAULT_REVOPS_POLICY, RevOpsPolicySchema } from "@/lib/storage/types";
 
@@ -182,5 +182,61 @@ describe("CSV Forecast & QBR Proposal Exports", () => {
     });
     expect(doc).toContain("RENEWPILOT - EXECUTIVE QBR & CONTRACTUAL RENEWAL PROPOSAL");
     expect(doc).toContain("19,200.00 EUR");
+  });
+
+  it("ignores rejected commercial discounts in projection and CSV while keeping Rejected status", () => {
+    const nordic = SEED_ACCOUNTS.find((a) => a.id === "acct-nordicpay")!;
+    const rejectedOffer = {
+      id: "off-rejected",
+      accountId: nordic.id,
+      companyName: nordic.companyName,
+      industry: nordic.industry,
+      accountOwner: nordic.accountOwner,
+      arrEur: nordic.arrEur,
+      daysToRenewal: nordic.daysToRenewal,
+      renewalDate: nordic.renewalDate,
+      healthScore: 49,
+      riskTier: "HIGH_CHURN_RISK" as const,
+      measuredUptimePercent: 99.4,
+      slaCreditPercent: 10,
+      monthlyFeeEur: 2000,
+      monthlySlaCreditEur: 200,
+      annualCreditImpactEur: 2400,
+      commercialDiscountPercent: 20,
+      totalConcessionPercent: 30,
+      totalConcessionEur: 7200,
+      netRetainedArrEur: 16800,
+      gateVerdict: "NEEDS_VP_APPROVAL" as const,
+      status: "rejected" as const,
+      qbrBrief: null,
+      sourceNotes: "",
+      aiEngine: "deterministic-fallback" as const,
+      decidedBy: "VP Revenue",
+      decidedAt: "2026-12-13T12:00:00.000Z",
+      decisionNote: "Too high",
+      createdAt: "2026-12-13T11:00:00.000Z",
+    };
+
+    const projection = resolveAccountProjection(nordic, rejectedOffer, DEFAULT_REVOPS_POLICY);
+    expect(projection.evaluation.commercialDiscountPercent).toBe(0);
+    expect(projection.evaluation.netRetainedArrEur).toBe(21600);
+    expect(projection.pipelineStatusLabel).toBe("Rejected / Re-Scope");
+
+    const csv = buildArrForecastCsv([nordic], [rejectedOffer], DEFAULT_REVOPS_POLICY);
+    expect(csv).toContain('"21600.00"');
+    expect(csv).toContain('"Rejected / Re-Scope"');
+  });
+
+  it("handles 20% mandatory SLA tier and clamps commercial discount at 30%", () => {
+    const eval20 = evaluateRenewalOffer({
+      arrEur: 48000,
+      measuredUptimePercent: 98.8,
+      commercialDiscountPercent: 45,
+    });
+    expect(eval20.sla.slaCreditPercent).toBe(20);
+    expect(eval20.commercialDiscountPercent).toBe(30);
+    expect(eval20.policySafeCommercialDiscountPercent).toBe(0);
+    expect(eval20.needsVpApproval).toBe(true);
+    expect(eval20.gateVerdict).toBe("NEEDS_VP_APPROVAL");
   });
 });

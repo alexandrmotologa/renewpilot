@@ -5,7 +5,7 @@ import {
   getClientIpFromRequest,
   hashClientIp,
 } from "@/lib/ai/rate-limit";
-import { validatePublicWebhookUrl } from "@/lib/utils/security";
+import { resolveAndValidatePublicWebhookUrl } from "@/lib/utils/security";
 
 const DispatchSchema = z.object({
   webhookUrl: z.string().max(1000).optional(),
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const urlCheck = validatePublicWebhookUrl(targetUrl);
+    const urlCheck = await resolveAndValidatePublicWebhookUrl(targetUrl);
     if (!urlCheck.ok) {
       return NextResponse.json(
         { ok: false, error: urlCheck.reason },

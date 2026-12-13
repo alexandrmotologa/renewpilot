@@ -15,9 +15,8 @@ import {
 import { AuditOutbox } from "@/components/shared/AuditOutbox";
 import { RiskTierBadge } from "@/components/shared/HitlBadge";
 import { buildArrForecastCsv } from "@/lib/domain/csv";
-import { computeHealthScore } from "@/lib/domain/health-score";
 import { formatEur } from "@/lib/domain/labels";
-import { evaluateRenewalOffer } from "@/lib/domain/renewal-offer";
+import { resolveAccountProjection } from "@/lib/domain/renewal-offer";
 import { useRenewStore } from "@/lib/storage/store";
 import { RiskTier } from "@/lib/storage/types";
 import { triggerTextDownload } from "@/lib/utils/download";
@@ -32,32 +31,18 @@ export default function CommandCenterPage() {
     const latestOfferByAccount = new Map(
       state.offers.map((o) => [o.accountId, o] as const)
     );
-    // Preserve newest offer if multiple exist
+    // state.offers is ordered newest-first, so reverse puts newest last
     for (const offer of [...state.offers].reverse()) {
       latestOfferByAccount.set(offer.accountId, offer);
     }
 
-    return state.accounts.map((account) => {
-      const health = computeHealthScore(account, state.policy);
-      const activeOffer = latestOfferByAccount.get(account.id);
-      const evaluation = evaluateRenewalOffer({
-        arrEur: account.arrEur,
-        measuredUptimePercent: activeOffer
-          ? activeOffer.measuredUptimePercent
-          : account.measuredUptimePercent,
-        commercialDiscountPercent: activeOffer
-          ? activeOffer.commercialDiscountPercent
-          : 0,
-        policy: state.policy,
-      });
-
-      return {
+    return state.accounts.map((account) =>
+      resolveAccountProjection(
         account,
-        health,
-        evaluation,
-        activeOffer,
-      };
-    });
+        latestOfferByAccount.get(account.id),
+        state.policy
+      )
+    );
   }, [state.accounts, state.offers, state.policy]);
 
   const kpis = useMemo(() => {

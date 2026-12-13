@@ -10,6 +10,7 @@ import {
 } from "@/lib/storage/local-store";
 import { DEFAULT_REVOPS_POLICY, QbrDraftSchema } from "@/lib/storage/types";
 import {
+  resolveAndValidatePublicWebhookUrl,
   validateNoteFileMagicBytes,
   validatePublicWebhookUrl,
 } from "@/lib/utils/security";
@@ -55,6 +56,26 @@ describe("Security Guardrails & Rate Limiting", () => {
     expect(validatePublicWebhookUrl("https://user:pass@hooks.slack.com/123").ok).toBe(false);
     expect(validatePublicWebhookUrl("ftp://example.com/hook").ok).toBe(false);
     expect(validatePublicWebhookUrl("https://hooks.slack.com/services/T00/B00/XXX").ok).toBe(true);
+  });
+
+  it("blocks hostnames whose DNS records resolve to private or loopback IPs", async () => {
+    const loopbackCheck = await resolveAndValidatePublicWebhookUrl(
+      "https://rebind.example.com/hook",
+      async () => [{ address: "127.0.0.1", family: 4 }]
+    );
+    expect(loopbackCheck.ok).toBe(false);
+
+    const v6PrivateCheck = await resolveAndValidatePublicWebhookUrl(
+      "https://v6-private.example.com/hook",
+      async () => [{ address: "fc00::1", family: 6 }]
+    );
+    expect(v6PrivateCheck.ok).toBe(false);
+
+    const publicCheck = await resolveAndValidatePublicWebhookUrl(
+      "https://hooks.slack.com/services/T00/B00/XXX",
+      async () => [{ address: "93.184.216.34", family: 4 }]
+    );
+    expect(publicCheck.ok).toBe(true);
   });
 
   it("verifies binary magic bytes for PDF and DOCX uploads", () => {
@@ -148,6 +169,31 @@ describe("Workspace Mutations & VP Escalation Flows", () => {
     expect(decided.status).toBe("counter_offered");
     expect(decided.netRetainedArrEur).toBe(21600);
     expect(decided.gateVerdict).toBe("AUTO_ELIGIBLE");
+
+    // Verify 5% SLA + 5% non-zero counter-offer stays within 10% cap
+    const { nextState: s4, createdOffer: mediEscalated } = applySubmitOffer(s3, {
+      accountId: "acct-medisync",
+      activeSeats: 41,
+      contractedSeats: 60,
+      usageTrendDelta: -0.12,
+      unresolvedP1Tickets: 1,
+      measuredUptimePercent: 99.6,
+      commercialDiscountPercent: 15,
+      sourceNotes: "Requested 15% discount on top of 5% SLA",
+      qbrBrief: null,
+      aiEngine: "deterministic-fallback",
+    });
+    expect(mediEscalated.gateVerdict).toBe("NEEDS_VP_APPROVAL");
+
+    const { nextState: s5 } = applyDecideOffer(s4, {
+      offerId: mediEscalated.id,
+      decision: "counter_offer",
+      counterCommercialDiscountPercent: 5,
+    });
+    const mediCountered = s5.offers.find((o) => o.id === mediEscalated.id)!;
+    expect(mediCountered.totalConcessionPercent).toBe(10);
+    expect(mediCountered.netRetainedArrEur).toBe(37800);
+    expect(mediCountered.gateVerdict).toBe("AUTO_ELIGIBLE");
   });
 
   it("updates policy and adds new customer account cleanly", () => {

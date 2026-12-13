@@ -1,10 +1,15 @@
 import {
+  AccountContract,
   DEFAULT_REVOPS_POLICY,
   GateVerdict,
+  RenewalOffer,
   RevOpsPolicy,
 } from "../storage/types";
-import { clamp, round2 } from "./health-score";
-import { computeSlaCredit, SlaCreditResult } from "./sla-credit";
+import { clamp, computeHealthScore, HealthScoreBreakdown, round2 } from "./health-score";
+import { offerStatusLabel } from "./labels";
+import { computeSlaCredit, resolveEffectiveUptime, SlaCreditResult } from "./sla-credit";
+
+export const MAX_COMMERCIAL_DISCOUNT_PERCENT = 30;
 
 export interface RenewalOfferEvaluation {
   sla: SlaCreditResult;
@@ -18,6 +23,14 @@ export interface RenewalOfferEvaluation {
   policySafeCommercialDiscountPercent: number;
   gateVerdict: GateVerdict;
   needsVpApproval: boolean;
+}
+
+export interface AccountProjection {
+  account: AccountContract;
+  health: HealthScoreBreakdown;
+  evaluation: RenewalOfferEvaluation;
+  activeOffer: RenewalOffer | undefined;
+  pipelineStatusLabel: string;
 }
 
 export function evaluateRenewalOffer(params: {
@@ -36,7 +49,7 @@ export function evaluateRenewalOffer(params: {
         ? params.commercialDiscountPercent
         : 0,
       0,
-      50
+      MAX_COMMERCIAL_DISCOUNT_PERCENT
     )
   );
   const totalConcessionPercent = round2(
@@ -72,5 +85,43 @@ export function evaluateRenewalOffer(params: {
     policySafeCommercialDiscountPercent,
     gateVerdict,
     needsVpApproval,
+  };
+}
+
+/**
+ * Computes consistent account health and net ARR projection across Command Center
+ * and CSV exports. Rejected offers do not reduce projected Net Retained ARR with
+ * unapproved commercial discounts.
+ */
+export function resolveAccountProjection(
+  account: AccountContract,
+  latestOffer: RenewalOffer | undefined,
+  policy: RevOpsPolicy
+): AccountProjection {
+  const health = computeHealthScore(account, policy);
+  const effectiveUptime =
+    latestOffer && latestOffer.status !== "rejected"
+      ? latestOffer.measuredUptimePercent
+      : resolveEffectiveUptime(account.measuredUptimePercent, account.incidents);
+  const effectiveCommercialDiscount =
+    latestOffer && latestOffer.status !== "rejected"
+      ? latestOffer.commercialDiscountPercent
+      : 0;
+
+  const evaluation = evaluateRenewalOffer({
+    arrEur: account.arrEur,
+    measuredUptimePercent: effectiveUptime,
+    commercialDiscountPercent: effectiveCommercialDiscount,
+    policy,
+  });
+
+  return {
+    account,
+    health,
+    evaluation,
+    activeOffer: latestOffer,
+    pipelineStatusLabel: latestOffer
+      ? offerStatusLabel(latestOffer.status)
+      : "Scheduled Renewal",
   };
 }

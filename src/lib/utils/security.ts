@@ -1,3 +1,4 @@
+import dns from "node:dns/promises";
 import net from "node:net";
 
 const BLOCKED_EXACT_HOSTS = new Set([
@@ -91,6 +92,69 @@ export function validatePublicWebhookUrl(
   }
 
   return { ok: true, url: urlObj };
+}
+
+export type DnsLookupFn = (
+  hostname: string,
+  options: { all: true }
+) => Promise<Array<{ address: string; family: number }>>;
+
+/**
+ * Resolves DNS for non-IP hostnames and verifies every returned IPv4/IPv6 record
+ * is public before issuing outbound webhook requests (blocks DNS rebinding / nip.io SSRF).
+ */
+export async function resolveAndValidatePublicWebhookUrl(
+  rawUrl: string,
+  lookupFn: DnsLookupFn = dns.lookup
+): Promise<{ ok: true; url: URL } | { ok: false; reason: string }> {
+  const syntaxCheck = validatePublicWebhookUrl(rawUrl);
+  if (!syntaxCheck.ok) {
+    return syntaxCheck;
+  }
+
+  const host = syntaxCheck.url.hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "")
+    .replace(/\.$/, "");
+
+  if (net.isIP(host) !== 0) {
+    return syntaxCheck;
+  }
+
+  let records: Array<{ address: string; family: number }>;
+  try {
+    records = await lookupFn(host, { all: true });
+  } catch {
+    return { ok: false, reason: "Webhook hostname could not be resolved via DNS." };
+  }
+
+  if (!records || records.length === 0) {
+    return { ok: false, reason: "Webhook hostname returned no DNS addresses." };
+  }
+
+  for (const rec of records) {
+    const ipType = net.isIP(rec.address);
+    if (ipType === 4 && isPrivateOrReservedIpv4(rec.address)) {
+      return {
+        ok: false,
+        reason: "Webhook hostname resolves to a private or reserved IPv4 address.",
+      };
+    }
+    if (ipType === 6 && isPrivateOrReservedIpv6(rec.address)) {
+      return {
+        ok: false,
+        reason: "Webhook hostname resolves to a private or reserved IPv6 address.",
+      };
+    }
+    if (ipType === 0) {
+      return {
+        ok: false,
+        reason: "Webhook hostname resolved to an invalid IP address.",
+      };
+    }
+  }
+
+  return syntaxCheck;
 }
 
 /**

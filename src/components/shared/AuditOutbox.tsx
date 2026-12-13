@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { CheckCircle2, Send } from "lucide-react";
+import React, { useState } from "react";
+import { CheckCircle2, Code2, Send } from "lucide-react";
 import { useRenewStore } from "@/lib/storage/store";
 
 function formatShortTime(iso: string): string {
@@ -19,6 +19,7 @@ function formatShortTime(iso: string): string {
 
 export function AuditOutbox() {
   const { state, dispatchOutboxWebhook, isSyncing } = useRenewStore();
+  const [expandedPayloadId, setExpandedPayloadId] = useState<string | null>(null);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -61,55 +62,79 @@ export function AuditOutbox() {
           </p>
         ) : (
           <ul className="divide-y divide-slate-100">
-            {state.outbox.slice(0, 5).map((msg) => (
-              <li key={msg.id} className="py-3 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-900">{msg.subject}</p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      {msg.channel.toUpperCase()} | {msg.recipient}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap shrink-0 ${
-                        msg.deliveryStatus === "dispatched"
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+            {state.outbox.slice(0, 5).map((msg) => {
+              const isExpanded = expandedPayloadId === msg.id;
+              return (
+                <li key={msg.id} className="py-3 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-slate-900">{msg.subject}</p>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {msg.channel.toUpperCase()} | {msg.recipient}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+                          msg.deliveryStatus === "dispatched"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                            : msg.deliveryStatus === "failed"
+                              ? "border-rose-200 bg-rose-50 text-rose-900"
+                              : "border-slate-200 bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {msg.deliveryStatus === "dispatched"
+                          ? "Dispatched"
                           : msg.deliveryStatus === "failed"
-                            ? "border-rose-200 bg-rose-50 text-rose-900"
-                            : "border-slate-200 bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {msg.deliveryStatus === "dispatched"
-                        ? "Dispatched"
-                        : msg.deliveryStatus === "failed"
-                          ? "Failed"
-                          : "Queued"}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={isSyncing}
-                      onClick={() => void dispatchOutboxWebhook(msg.id)}
-                      className="btn-nowrap inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
-                    >
-                      {msg.deliveryStatus === "dispatched" ? (
-                        <CheckCircle2
-                          className="h-3.5 w-3.5 text-emerald-700"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Send className="h-3.5 w-3.5 text-slate-600" strokeWidth={1.75} aria-hidden="true" />
-                      )}
-                      Dispatch<span className="sr-only"> {msg.subject}</span>
-                    </button>
+                            ? "Failed"
+                            : "Queued"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedPayloadId((prev) => (prev === msg.id ? null : msg.id))
+                        }
+                        aria-expanded={isExpanded}
+                        className="btn-nowrap inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+                      >
+                        <Code2 className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+                        {isExpanded ? "Hide JSON" : "View JSON"}
+                        <span className="sr-only"> for {msg.subject}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSyncing}
+                        onClick={() => void dispatchOutboxWebhook(msg.id)}
+                        className="btn-nowrap inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                      >
+                        {msg.deliveryStatus === "dispatched" ? (
+                          <CheckCircle2
+                            className="h-3.5 w-3.5 text-emerald-700"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Send
+                            className="h-3.5 w-3.5 text-slate-600"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        )}
+                        Dispatch<span className="sr-only"> {msg.subject}</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {msg.bodyPreview}
-                </p>
-              </li>
-            ))}
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    {msg.bodyPreview}
+                  </p>
+                  {isExpanded ? (
+                    <pre className="mt-2 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono-tabular text-[11px] leading-relaxed text-slate-800">
+                      {JSON.stringify(msg.payloadJson, null, 2)}
+                    </pre>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

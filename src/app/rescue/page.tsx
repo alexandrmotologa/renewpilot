@@ -92,8 +92,30 @@ function RescueEditor({
 
   const [detectedSignals, setDetectedSignals] = useState<QbrSignals | null>(null);
   const [draftedQbr, setDraftedQbr] = useState<QbrDraft | null>(null);
+  const [qbrSnapshotKey, setQbrSnapshotKey] = useState<string | null>(null);
   const [aiEngine, setAiEngine] = useState<AiEngineUsed>("deterministic-fallback");
   const [aiNotice, setAiNotice] = useState<AiNoticeReason | null>(null);
+
+  const currentParamsKey = useMemo(
+    () =>
+      JSON.stringify({
+        activeSeats,
+        contractedSeats,
+        usageDeltaPct,
+        unresolvedP1,
+        measuredUptime,
+        commercialDiscount,
+      }),
+    [
+      activeSeats,
+      contractedSeats,
+      usageDeltaPct,
+      unresolvedP1,
+      measuredUptime,
+      commercialDiscount,
+    ]
+  );
+  const isQbrStale = Boolean(draftedQbr && qbrSnapshotKey && qbrSnapshotKey !== currentParamsKey);
 
   const [isParsingFile, setIsParsingFile] = useState(false);
   const [isDraftingQbr, setIsDraftingQbr] = useState(false);
@@ -124,6 +146,9 @@ function RescueEditor({
       }),
     [account.arrEur, measuredUptime, commercialDiscount, state.policy]
   );
+
+  const mandatorySlaExceedsCap =
+    evaluation.sla.slaCreditPercent > state.policy.maxAutoDiscountPercent;
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -172,6 +197,13 @@ function RescueEditor({
 
   const handleApplyPolicySafeOffer = () => {
     setCommercialDiscount(evaluation.policySafeCommercialDiscountPercent);
+    if (mandatorySlaExceedsCap) {
+      pushToast(
+        `Extra commercial discount capped at 0%. Mandatory ${evaluation.sla.slaCreditPercent}% SLA credit still requires VP Revenue sign-off.`,
+        "warning"
+      );
+      return;
+    }
     pushToast(
       `Applied policy-safe offer: ${evaluation.sla.slaCreditPercent}% SLA credit + ${evaluation.policySafeCommercialDiscountPercent}% commercial discount (within ${state.policy.maxAutoDiscountPercent}% cap).`,
       "success"
@@ -218,6 +250,7 @@ function RescueEditor({
       }
 
       setDraftedQbr(json.data);
+      setQbrSnapshotKey(currentParamsKey);
       setAiEngine(json.engine ?? "deterministic-fallback");
       setAiNotice(json.noticeReason ?? null);
       if (json.data.extractedSignals) {
@@ -569,6 +602,22 @@ function RescueEditor({
                 </button>
               </div>
 
+              {isQbrStale ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs text-amber-950">
+                  <span>
+                    Telemetry or discount values changed since this QBR brief was generated.
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isDraftingQbr}
+                    onClick={handleDraftQbr}
+                    className="btn-nowrap rounded-md border border-amber-400 bg-white px-2.5 py-1 font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    Refresh QBR Brief
+                  </button>
+                </div>
+              ) : null}
+
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-800">
                 {draftedQbr.executiveSummary}
               </div>
@@ -738,10 +787,16 @@ function RescueEditor({
             <button
               type="button"
               onClick={handleApplyPolicySafeOffer}
-              className="btn-nowrap flex w-full items-center justify-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900 transition hover:bg-teal-100 cursor-pointer"
+              className={`btn-nowrap flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+                mandatorySlaExceedsCap
+                  ? "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100"
+                  : "border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100"
+              }`}
             >
-              <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
-              Apply Policy-Safe Offer ({evaluation.sla.slaCreditPercent}% SLA + {evaluation.policySafeCommercialDiscountPercent}% Discount)
+              <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              {mandatorySlaExceedsCap
+                ? `Cap Extra Discount at 0% (${evaluation.sla.slaCreditPercent}% SLA Needs VP)`
+                : `Apply Policy-Safe Offer (${evaluation.sla.slaCreditPercent}% SLA + ${evaluation.policySafeCommercialDiscountPercent}% Discount)`}
             </button>
 
             <div
