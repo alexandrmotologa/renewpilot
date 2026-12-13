@@ -48,5 +48,5 @@ Accepts `multipart/form-data` with a `file` field (`PDF`, `DOCX`, `TXT`, or `MD`
 Dispatches an Outbox notification payload to a caller-supplied webhook URL (or `RENEWPILOT_OUTBOX_WEBHOOK_URL`). Enforces strict anti-SSRF validation:
 - Only `http:` and `https:` schemes allowed
 - Blocks embedded credentials, `localhost`, `.local`, `.internal`, `.home.arpa`, `.lan`, `metadata.google.internal`
-- Blocks private/reserved IPv4 (`10.x`, `127.x`, `169.254.x`, `172.16-31.x`, `192.168.x`, `100.64-127.x`) and IPv6 (`::1`, `fc/fd`, `fe80`, `::ffff:*`) addresses and numeric IP hostnames
+- Blocks private/reserved IPv4 (`10.x`, `127.x`, `169.254.x`, `172.16-31.x`, `192.168.x`, `100.64-127.x`) and IPv6 (`::1`, `fc/fd`, `fe80`, `::ffff:*`) addresses, numeric IP hostnames, and hostnames whose DNS lookup resolves to private or reserved IP ranges
 - Enforces an `8s` timeout and disables automatic redirects (`redirect: "manual"`)

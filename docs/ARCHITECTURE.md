@@ -7,7 +7,7 @@ RenewPilot separates deterministic financial rules, AI synthesis with strict sch
 1. **Domain Engine (`src/lib/domain/`)**:
    - `health-score.ts`: Pure deterministic computation of `seatUtilizationRatio`, component penalties, integer `healthScore` (`0-100`), and risk tier (`HEALTHY`, `WATCH`, `HIGH_CHURN_RISK`). Guards against `contractedSeats <= 0` and negative ticket counts.
    - `sla-credit.ts`: Validates monotonic SLA uptime tiers (`100 > tier1 > tier2 > tier3 >= 80`), selects worst billing-period uptime across active incidents, and computes `slaCreditPercent`, `monthlyFeeEur`, `monthlySlaCreditEur`, and `annualCreditImpactEur`.
-   - `renewal-offer.ts`: Combines `slaCreditPercent` and `commercialDiscountPercent` into `totalConcessionPercent`, checks against `policy.maxAutoDiscountPercent` (default `10%`), assigns `AUTO_ELIGIBLE` or `NEEDS_VP_APPROVAL`, and computes exact `netRetainedArrEur` and policy-safe offer headroom.
+   - `renewal-offer.ts`: Combines `slaCreditPercent` and `commercialDiscountPercent` into `totalConcessionPercent` (capped at `30%` commercial discount), checks against `policy.maxAutoDiscountPercent` (default `10%`), assigns `AUTO_ELIGIBLE` or `NEEDS_VP_APPROVAL`, and provides `resolveAccountProjection` so Command Center and CSV forecasts exclude commercial discounts from `rejected` offers.
    - `qbr-doc.ts`: Formats structured QBR Executive Rescue Proposals for A4 printing and `.md`/`.txt` export.
    - `csv.ts`: Generates RFC-4180 ARR forecast CSV exports with formula-injection neutralization (`=`, `+`, `-`, `@`, `\t`, `\r` prefixed with `'`).
 
