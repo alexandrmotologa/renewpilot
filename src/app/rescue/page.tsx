@@ -357,9 +357,9 @@ function RescueEditor({
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="account-selector"
-                  className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="block text-xs font-semibold text-slate-700"
                 >
-                  Select Customer Account
+                  Select customer account
                 </label>
                 <select
                   id="account-selector"
@@ -624,8 +624,8 @@ function RescueEditor({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Root-Cause Drivers
+                  <h3 className="text-xs font-semibold text-slate-700">
+                    Root-cause drivers
                   </h3>
                   <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700">
                     {draftedQbr.rootCauseDrivers.map((item, idx) => (
@@ -637,8 +637,8 @@ function RescueEditor({
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    60-Day Rescue Plan
+                  <h3 className="text-xs font-semibold text-slate-700">
+                    60-day rescue plan
                   </h3>
                   <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700">
                     {draftedQbr.recommendedRescuePlan.map((item, idx) => (
@@ -651,8 +651,8 @@ function RescueEditor({
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  SLA Credit Justification
+                <h3 className="text-xs font-semibold text-slate-700">
+                  SLA credit justification
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
                   {draftedQbr.slaCreditJustification}
@@ -660,8 +660,8 @@ function RescueEditor({
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  Customer Executive Email Draft
+                <h3 className="text-xs font-semibold text-slate-700">
+                  Customer executive email draft
                 </h3>
                 <pre className="mt-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-xs leading-relaxed text-slate-800 whitespace-pre-wrap">
                   {draftedQbr.customerEmailDraft}

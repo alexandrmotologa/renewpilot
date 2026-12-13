@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="squircle-clip">
+      <rect x="24" y="24" width="976" height="976" rx="220" />
+    </clipPath>
+
+    <linearGradient id="cyan-optic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+
+    <linearGradient id="amber-core" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+
+    <linearGradient id="obsidian-base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0b0f19"/>
+    </linearGradient>
+
+    <filter id="subtle-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <!-- Luxury White Squircle Container -->
+  <rect x="24" y="24" width="976" height="976" rx="220" fill="#ffffff" stroke="#e2e8f0" stroke-width="6" />
+
+  <g clip-path="url(#squircle-clip)">
+    <g transform="translate(512, 512)" filter="url(#subtle-shadow)">
+
+      <!-- Hexagonal Architectural Gateway -->
+      <polygon points="
+        0,-390
+        338,-195
+        338,195
+        0,390
+        -338,195
+        -338,-195
+      " fill="none" stroke="#0f172a" stroke-width="38" stroke-linejoin="round" />
+
+      <polygon points="
+        0,-352
+        305,-176
+        305,176
+        0,352
+        -305,176
+        -305,-176
+      " fill="none" stroke="#00f5ff" stroke-width="4" opacity="0.45" stroke-dasharray="16, 12" />
+
+      <!-- 100% Watertight Solid Base Silhouette: Sentinel Renewal Falcon -->
+      <path d="
+        M 0,-265
+        L 78,-222
+        L 124,-182
+        L 94,-112
+        L 265,-62
+        L 285,38
+        L 188,125
+        L 118,225
+        L 56,285
+        L 0,312
+        L -56,285
+        L -118,225
+        L -188,125
+        L -285,38
+        L -265,-62
+        L -94,-112
+        L -124,-182
+        L -78,-222
+        Z
+      " fill="url(#obsidian-base)" />
+
+      <!-- Outer Wing Armor Plates (Light & Shadow Volumetric Facets) -->
+      <polygon points="-94,-112 -265,-62 -285,38 -154,28" fill="#334155" />
+      <polygon points="94,-112 265,-62 285,38 154,28" fill="#1e293b" />
+      <polygon points="-285,38 -188,125 -118,225 -154,28" fill="#1e293b" />
+      <polygon points="285,38 188,125 118,225 154,28" fill="#0f172a" />
+
+      <!-- Inner Wing Chevrons -->
+      <polygon points="-154,28 -118,225 -56,285 -78,72" fill="#334155" />
+      <polygon points="154,28 118,225 56,285 78,72" fill="#1e293b" />
+
+      <!-- Central Chest Plate & Telemetry Core -->
+      <polygon points="0,-108 94,-112 78,72 0,188 -78,72 -94,-112" fill="#1e293b" />
+      <polygon points="0,-108 94,-112 0,32" fill="#334155" />
+      <polygon points="0,-108 -94,-112 0,32" fill="#475569" />
+
+      <!-- Lower Tail Feathers -->
+      <polygon points="0,188 78,72 56,285 0,312" fill="#0f172a" />
+      <polygon points="0,188 -78,72 -56,285 0,312" fill="#1e293b" />
+
+      <!-- Amber Retention Core Diamond -->
+      <polygon points="0,36 42,96 0,156 -42,96" fill="url(#amber-core)" />
+      <polygon points="0,54 24,96 0,138 -24,96" fill="#0f172a" opacity="0.28" />
+
+      <!-- Falcon Crown & Cranial Armor -->
+      <polygon points="0,-265 78,-222 124,-182 0,-142 -124,-182 -78,-222" fill="#334155" />
+      <polygon points="0,-265 78,-222 0,-174" fill="#475569" />
+      <polygon points="0,-265 -78,-222 0,-174" fill="#64748b" />
+      <polygon points="0,-245 28,-205 0,-175 -28,-205" fill="url(#cyan-optic)" opacity="0.85" />
+
+      <!-- Brow Ridges & Cheek Facets -->
+      <polygon points="-124,-182 -94,-112 0,-108 -34,-152" fill="#1e293b" />
+      <polygon points="124,-182 94,-112 0,-108 34,-152" fill="#0f172a" />
+
+      <!-- Predator Almond Eyes (Slanted Upward Toward Crown, Cyan Optics) -->
+      <polygon points="-98,-172 -38,-154 -52,-136 -96,-148" fill="url(#cyan-optic)" />
+      <polygon points="98,-172 38,-154 52,-136 96,-148" fill="url(#cyan-optic)" />
+
+      <!-- Focused Slit Pupils -->
+      <polygon points="-72,-162 -62,-158 -66,-144 -74,-146" fill="#0b0f19" />
+      <polygon points="72,-162 62,-158 66,-144 74,-146" fill="#0b0f19" />
+
+      <!-- Compact Geometric Raptor Beak -->
+      <polygon points="0,-148 34,-120 0,-74 -34,-120" fill="#94a3b8" />
+      <polygon points="0,-148 34,-120 0,-108" fill="#cbd5e1" />
+      <polygon points="0,-108 34,-120 0,-74" fill="#475569" />
+      <polygon points="0,-108 -34,-120 0,-74" fill="#64748b" />
+
+    </g>
+  </g>
+</svg>

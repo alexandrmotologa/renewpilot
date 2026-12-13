@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Download, Printer, X } from "lucide-react";
 import { buildQbrProposalMarkdown } from "@/lib/domain/qbr-doc";
 import { useEscapeClose } from "@/lib/hooks/useEscapeClose";
@@ -14,7 +14,14 @@ export function PrintableDoc({
   offer: RenewalOffer | null;
   onClose: () => void;
 }) {
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   useEscapeClose(Boolean(offer), onClose);
+
+  useEffect(() => {
+    if (offer) {
+      closeBtnRef.current?.focus();
+    }
+  }, [offer]);
 
   if (!offer) return null;
 
@@ -78,6 +85,7 @@ export function PrintableDoc({
               Download .txt
             </button>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label="Close QBR proposal modal"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { RotateCcw, Save, X } from "lucide-react";
 import { useEscapeClose } from "@/lib/hooks/useEscapeClose";
 import { useRenewStore } from "@/lib/storage/store";
@@ -30,6 +30,12 @@ function SettingsDialogContent({ onClose }: { onClose: () => void }) {
     pushToast,
     isSyncing,
   } = useRenewStore();
+
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    closeBtnRef.current?.focus();
+  }, []);
 
   const [provider, setProvider] = useState<AiProviderChoice>(aiSettings.provider);
   const [apiKey, setApiKey] = useState(aiSettings.apiKey);
@@ -69,6 +75,7 @@ function SettingsDialogContent({ onClose }: { onClose: () => void }) {
             </p>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close settings modal"

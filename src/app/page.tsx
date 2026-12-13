@@ -4,13 +4,10 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
-  Bot,
   CalendarClock,
   Download,
   ShieldCheck,
   TrendingDown,
-  UserCheck,
 } from "lucide-react";
 import { AuditOutbox } from "@/components/shared/AuditOutbox";
 import { RiskTierBadge } from "@/components/shared/HitlBadge";
@@ -136,7 +133,6 @@ export default function CommandCenterPage() {
             className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800 active:scale-[0.98]"
           >
             Open Rescue Studio
-            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
           </Link>
         </div>
       </div>
@@ -321,7 +317,6 @@ export default function CommandCenterPage() {
                       className="btn-nowrap inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                     >
                       Rescue Studio<span className="sr-only"> for {account.companyName}</span>
-                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     </Link>
                   </td>
                 </tr>
@@ -333,18 +328,13 @@ export default function CommandCenterPage() {
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="ui-card rounded-xl p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
-              <Bot className="h-4 w-4" strokeWidth={1.75} />
-            </span>
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Autopilot Scope (Deterministic & AI)
-              </h2>
-              <p className="text-xs text-slate-600">
-                Automated without manual spreadsheet work
-              </p>
-            </div>
+          <div className="mb-3">
+            <h2 className="text-base font-semibold text-slate-900">
+              Autopilot scope
+            </h2>
+            <p className="text-xs text-slate-600">
+              Automated deterministic and QBR workflows
+            </p>
           </div>
           <ul className="space-y-2 text-sm text-slate-700">
             <li className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
@@ -360,18 +350,13 @@ export default function CommandCenterPage() {
         </div>
 
         <div className="ui-card rounded-xl p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-800">
-              <UserCheck className="h-4 w-4" strokeWidth={1.75} />
-            </span>
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Human Approval Gate (VP Revenue)
-              </h2>
-              <p className="text-xs text-slate-600">
-                Strict margin protection above policy caps
-              </p>
-            </div>
+          <div className="mb-3">
+            <h2 className="text-base font-semibold text-slate-900">
+              VP Revenue approval gate
+            </h2>
+            <p className="text-xs text-slate-600">
+              Margin protection above autonomous policy caps
+            </p>
           </div>
           <ul className="space-y-2 text-sm text-slate-700">
             <li className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
