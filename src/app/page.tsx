@@ -250,7 +250,7 @@ export default function CommandCenterPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
@@ -314,7 +314,7 @@ export default function CommandCenterPage() {
                   <td className="py-3 text-right">
                     <Link
                       href={`/rescue?accountId=${encodeURIComponent(account.id)}`}
-                      className="btn-nowrap inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                      className="btn-nowrap relative inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                     >
                       Rescue Studio<span className="sr-only"> for {account.companyName}</span>
                     </Link>

@@ -331,7 +331,7 @@ export default function PipelinePage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
@@ -373,7 +373,7 @@ export default function PipelinePage() {
                       <button
                         type="button"
                         onClick={() => setPrintableOffer(offer)}
-                        className="btn-nowrap rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        className="btn-nowrap relative rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                       >
                         A4 QBR<span className="sr-only"> for {offer.companyName}</span>
                       </button>
@@ -384,7 +384,7 @@ export default function PipelinePage() {
                           type="button"
                           disabled={isSyncing}
                           onClick={() => void handleDecision(offer, "mark_renewed")}
-                          className="btn-nowrap rounded-md bg-teal-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
+                          className="btn-nowrap relative rounded-md bg-teal-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-50 cursor-pointer"
                         >
                           Mark Renewed<span className="sr-only"> for {offer.companyName}</span>
                         </button>
@@ -419,7 +419,7 @@ export default function PipelinePage() {
                 </div>
                 <Link
                   href={`/rescue?accountId=${encodeURIComponent(acct.id)}`}
-                  className="btn-nowrap rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  className="btn-nowrap relative rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                 >
                   Audit<span className="sr-only"> {acct.companyName}</span>
                 </Link>

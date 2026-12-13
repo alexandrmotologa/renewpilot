@@ -95,7 +95,7 @@ export function AuditOutbox() {
                           setExpandedPayloadId((prev) => (prev === msg.id ? null : msg.id))
                         }
                         aria-expanded={isExpanded}
-                        className="btn-nowrap inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+                        className="btn-nowrap relative inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 cursor-pointer"
                       >
                         <Code2 className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
                         {isExpanded ? "Hide JSON" : "View JSON"}
@@ -105,7 +105,7 @@ export function AuditOutbox() {
                         type="button"
                         disabled={isSyncing}
                         onClick={() => void dispatchOutboxWebhook(msg.id)}
-                        className="btn-nowrap inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                        className="btn-nowrap relative inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                       >
                         {msg.deliveryStatus === "dispatched" ? (
                           <CheckCircle2
