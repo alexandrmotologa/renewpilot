@@ -6,12 +6,14 @@ import { useRenewStore } from "@/lib/storage/store";
 
 function formatShortTime(iso: string): string {
   try {
-    return new Date(iso).toLocaleString("en-GB", {
+    return `${new Date(iso).toLocaleString("en-GB", {
       month: "short",
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-    });
+      hour12: false,
+      timeZone: "UTC",
+    })} UTC`;
   } catch {
     return iso.slice(0, 16);
   }
