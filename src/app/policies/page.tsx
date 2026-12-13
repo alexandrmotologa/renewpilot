@@ -671,7 +671,7 @@ export default function PoliciesPage() {
         </form>
       </div>
 
-      <section className="ui-card rounded-xl p-5 space-y-3">
+      <section className="ui-card min-w-0 rounded-xl p-5 space-y-3">
         <h2 className="text-base font-semibold text-slate-900">
           Customer Contract Registry ({state.accounts.length})
         </h2>

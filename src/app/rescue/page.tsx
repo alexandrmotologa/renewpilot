@@ -351,7 +351,7 @@ function RescueEditor({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-7">
+        <div className="min-w-0 space-y-5 lg:col-span-7">
           <section className="ui-card rounded-xl p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -671,7 +671,7 @@ function RescueEditor({
           ) : null}
         </div>
 
-        <div className="space-y-5 lg:col-span-5">
+        <div className="min-w-0 space-y-5 lg:col-span-5">
           <section className="ui-card rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-slate-900">
@@ -795,8 +795,8 @@ function RescueEditor({
             >
               <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               {mandatorySlaExceedsCap
-                ? `Cap Extra Discount at 0% (${evaluation.sla.slaCreditPercent}% SLA Needs VP)`
-                : `Apply Policy-Safe Offer (${evaluation.sla.slaCreditPercent}% SLA + ${evaluation.policySafeCommercialDiscountPercent}% Discount)`}
+                ? `Cap Extra Discount at 0% (Needs VP)`
+                : `Policy-Safe Offer (${evaluation.sla.slaCreditPercent}% + ${evaluation.policySafeCommercialDiscountPercent}% Disc.)`}
             </button>
 
             <div

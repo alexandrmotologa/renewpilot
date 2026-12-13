@@ -213,7 +213,7 @@ export default function CommandCenterPage() {
         </Link>
       </section>
 
-      <section className="ui-card rounded-xl p-5">
+      <section className="ui-card min-w-0 rounded-xl p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-900">

@@ -23,7 +23,7 @@ export function AuditOutbox() {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <section className="ui-card rounded-xl p-5">
+      <section className="ui-card min-w-0 rounded-xl p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-slate-900">
             Renewal & SLA Audit Log
@@ -46,7 +46,7 @@ export function AuditOutbox() {
         </ul>
       </section>
 
-      <section className="ui-card rounded-xl p-5">
+      <section className="ui-card min-w-0 rounded-xl p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-slate-900">
             Integration Outbox
