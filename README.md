@@ -27,13 +27,12 @@ B2B SaaS Revenue Operations and Customer Success teams lose ARR right before ann
 
 ### Portfolio Positioning (0% Overlap)
 
-Checked against all existing projects in `B:\workgit`:
+Positioned against related tools with zero functional overlap:
 
-- `feedbackloom`: Aggregates customer feature requests into ARR-weighted product PRDs.
-- `convosim`: Runs synthetic multi-turn adversarial evaluations on conversational bots.
-- `call2ops`: Compiles multi-speaker call transcripts into HubSpot and Linear tasks with verbal promise checks.
-- `slaloom` and `incidentpilot`: Monitor internal infrastructure SRE error budgets and on-call logs.
-- `expensepilot`, `reconcileai`, and `brief2scope`: Handle employee travel claims, vendor AP 3-way matching, and agency pre-sale SOW scoping.
+- [feedbackloom](https://github.com/alexandrmotologa/feedbackloom): Aggregates customer feature requests into ARR-weighted product PRDs.
+- [convosim](https://github.com/alexandrmotologa/convosim): Runs synthetic multi-turn adversarial evaluations on conversational bots.
+- [incidentpilot](https://github.com/alexandrmotologa/incidentpilot): Correlates internal on-call SRE incident logs and traces.
+- [expensepilot](https://github.com/alexandrmotologa/expensepilot), [reconcileai](https://github.com/alexandrmotologa/reconcileai), and [brief2scope](https://github.com/alexandrmotologa/brief2scope): Handle employee travel claims, vendor AP 3-way matching, and agency pre-sale SOW scoping.
 - `renewpilot`: Governs post-sale B2B customer contract renewals, contractual uptime SLA credit tiers (`0%`, `5%`, `10%`, `20%`), account health scoring (`0-100`), Executive QBR rescue proposals, and VP Revenue discount approval gates.
 
 ## Core Capabilities

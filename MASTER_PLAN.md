@@ -2,7 +2,7 @@
 
 > **B2B SaaS Renewal Risk, Contractual SLA Credit Calculator & Account Rescue Autopilot**  
 > **Target Positioning:** Revenue Operations AI Engineer, B2B SaaS Automation Architect, Applied AI Product Engineer  
-> **Ecosystem Synergy:** Distinct post-sale customer renewal & SLA financial governance cockpit (`0%` overlap with `feedbackloom` feature PRDs, `convosim` bot testing, `call2ops` call transcripts, or `hr-autopilot` HR workflows)
+> **Ecosystem Synergy:** Distinct post-sale customer renewal & SLA financial governance cockpit (`0%` overlap with [feedbackloom](https://github.com/alexandrmotologa/feedbackloom) feature PRDs, [convosim](https://github.com/alexandrmotologa/convosim) bot testing, or [hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot) HR workflows)
 
 ---
 
@@ -15,15 +15,13 @@ B2B SaaS Account Managers and Customer Success teams lose ARR unnecessarily righ
 3. **Uncontrolled Discount Giving**: Under pressure to save an account, reps grant arbitrary 30% lifetime discounts without Finance/VP margin sign-off, eroding SaaS unit economics.
 
 ### 1.2 Differentiation from Existing Portfolio (`0% Overlap`)
-Checked against all existing repositories in `B:\workgit`:
-- **`feedbackloom`**: Aggregates raw support/feature requests into ARR-weighted Product PRDs (Go + React + HDBSCAN).
-- **`convosim`**: Runs synthetic multi-turn adversarial chats and FSM policy evaluations against conversational AI bots.
-- **`call2ops`**: Compiles multi-speaker B2B call transcripts (`.vtt`, `.srt`, JSON) into CRM and engineering tasks with verbal promise policy guards.
-- **`hr-autopilot`**: Handles HR onboarding, leave overlap analysis, and employee offboarding workflows.
-- **`slaloom`**: Self-hosted SRE engine for infrastructure SLO error budgets and burn-rate alerts (service telemetry, not customer contract renewal credits).
-- **`incidentpilot`**: Autonomous on-call SRE incident log and trace correlator.
-- **`expensepilot` / `reconcileai` / `brief2scope`**: Employee travel receipts, vendor AP 3-way matching, and agency pre-sale SOW scoping.
-- **`contracthub` / `redlinepilot` / `metricpilot`**: API schema compatibility linting, Word `.docx` legal redlining, and BI SQL anomaly root-cause analysis.
+Positioned against related repositories:
+- **[feedbackloom](https://github.com/alexandrmotologa/feedbackloom)**: Aggregates raw support/feature requests into ARR-weighted Product PRDs (Go + React + HDBSCAN).
+- **[convosim](https://github.com/alexandrmotologa/convosim)**: Runs synthetic multi-turn adversarial chats and FSM policy evaluations against conversational AI bots.
+- **[hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot)**: Handles HR onboarding, leave overlap analysis, and employee offboarding workflows.
+- **[incidentpilot](https://github.com/alexandrmotologa/incidentpilot)**: Autonomous on-call SRE incident log and trace correlator.
+- **[expensepilot](https://github.com/alexandrmotologa/expensepilot) / [reconcileai](https://github.com/alexandrmotologa/reconcileai) / [brief2scope](https://github.com/alexandrmotologa/brief2scope)**: Employee travel receipts, vendor AP 3-way matching, and agency pre-sale SOW scoping.
+- **[contracthub](https://github.com/alexandrmotologa/contracthub)**: API schema compatibility linting.
 - **`renewpilot`** *(This Project)*: Post-sale **B2B Customer Renewal & Contractual SLA Financial Governance Cockpit** combining seat utilization decay, P1 incident counts, measured uptime vs. tiered SLA credit math, AI-drafted Executive QBR Rescue Briefs, strict VP Revenue discount approval gates, ARR forecast CSV export, and Outbox notifications.
 
 ### 1.3 Portfolio, GitHub & LinkedIn Positioning
@@ -120,7 +118,7 @@ Given annual recurring revenue $\text{ARR}$, contractual monthly fee $M_{\text{f
 ## 6. Directory Structure & Persistence
 
 ```text
-B:\workgit\renewpilot\
+renewpilot/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                         # Revenue & Renewal Command Center
